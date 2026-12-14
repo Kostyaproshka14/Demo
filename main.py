@@ -61,7 +61,7 @@ def check_daily_limit(user_id: int) -> bool:
         return False
     record["count"] += 1
     return True
-  async def ask_llm(user_id: int, user_text: str) -> str:
+  asyncdef ask_llm(user_id: int, user_text: str) -> str:
     if not BOT_CONFIG["API_KEY"] or "ВСТАВЬ_" in BOT_CONFIG["API_KEY"]:
         return (
             "⚙️ Демо-режим: API-ключ ещё не подключён.\n"
