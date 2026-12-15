@@ -7,11 +7,11 @@ from aiogram.types import ReplyKeyboardMarkup, KeyboardButton, WebAppInfo
 BOT_CONFIG = {
     "BOT_TOKEN": os.getenv("BOT_TOKEN", ""),
     "API_KEY": os.getenv("API_KEY", ""),
-        "API_URL": "https://gptunnel.ru",
+    "API_URL": "https://gptunnel.ru" + "/v1/chat/completions",
     "MODEL": "gpt-4o-mini",
     "ADMIN_CHAT_ID": os.getenv("ADMIN_CHAT_ID", ""),
     "DAILY_LIMIT": 20,
-        "WEBAPP_URL": "https://github.io"
+    "WEBAPP_URL": "https://kostyaproshka14." + "github.io/Demo/"
 }
 
 NICHES = {
