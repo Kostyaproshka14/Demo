@@ -25,7 +25,19 @@
     .dot { display: inline-block; width: 8px; height: 8px; background: #10b981; border-radius: 50%; margin-right: 6px; }
     .clear { background: none; border: 1px solid #283550; color: #94a3b8; padding: 3px 8px; border-radius: 7px; font-size: 0.75rem; cursor: pointer; }
 
-    .msgs { flex: 1; padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 9px; }
+        .msgs {
+      flex: 1;
+      padding: 12px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      background-color: #0f1626;
+      background-image: linear-gradient(rgba(15, 22, 38, 0.82), rgba(15, 22, 38, 0.82)), url('avatar.png');
+      background-repeat: no-repeat;
+      background-position: center center;
+      background-size: 210px 210px;
+        }
     .msg { max-width: 84%; padding: 10px 13px; border-radius: 14px; font-size: 0.88rem; line-height: 1.42; white-space: pre-line; }
     .bot { background: #172136; border: 1px solid #24324d; align-self: flex-start; border-bottom-left-radius: 4px; }
     .user { background: #2563eb; color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
