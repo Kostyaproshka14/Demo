@@ -152,6 +152,27 @@
       box.scrollTop = box.scrollHeight;
     }
 
+        const SMART_REPLIES = {
+      auto: [
+        { k: ["book", "tomorrow", "2 pm", "slot", "appoint"], r: "Great! We have an open bay tomorrow at 2:00 PM. Please drop your name, vehicle model, and phone number so I can lock it in our CRM!" },
+        { k: ["ceramic", "coating"], r: "Our 2-Year Ceramic Coating package is $690 (includes paint decontamination & single-stage polish). Want me to check availability for this week?" },
+        { k: ["interior", "clean"], r: "Full Interior Detailing is $199 (deep steam clean, leather conditioning & odor removal). Takes about 3 hours — shall we schedule a slot?" },
+        { k: ["ppf", "film", "front"], r: "Front-end Paint Protection Film (bumper, hood, fenders, mirrors) starts at $1,250 with a 10-year warranty. What car do you drive?" }
+      ],
+      furniture: [
+        { k: ["closet", "walk-in", "wardrobe"], r: "Custom Walk-in Closets start at $3,200 depending on dimensions and LED lighting options. Want to schedule a free in-home 3D measurement?" },
+        { k: ["12-ft", "kitchen", "cabinet", "quote"], r: "A 12-ft custom kitchen starts around $7,800 ($650/linear ft) with soft-close Blum hardware. Our designer can bring samples for a free 3D measure — leave your phone number!" },
+        { k: ["lead", "time", "install", "long"], r: "Standard turnaround is 3–4 weeks from final 3D design approval, and professional installation is included. Ready to book a free estimate?" },
+        { k: ["measure", "3d", "free", "book"], r: "Awesome! In-home measurement and 3D render are 100% free. Please leave your phone number and ZIP code so our designer can confirm a time!" }
+      ],
+      clinic: [
+        { k: ["clean", "hygiene"], r: "Our Deep Dental Cleaning & Polish is $160 (or FREE exam & X-ray for new patients). Would you like to grab a morning or afternoon slot?" },
+        { k: ["whiten", "zoom"], r: "In-office Zoom Laser Whitening is $350 and takes about 60 minutes for up to 8 shades brighter. Shall I book you in?" },
+        { k: ["ache", "pain", "today", "urgent"], r: "We keep emergency slots open every day for toothaches! Drop your name and phone number right now and our front desk will call you within 3 minutes." },
+        { k: ["book", "consult", "exam"], r: "New patient exam & digital X-ray are completely FREE! Leave your name and phone number and our coordinator will text you available times." }
+      ]
+    };
+
     async function send() {
       const inp = document.getElementById("inp");
       const text = inp.value.trim();
@@ -159,44 +180,19 @@
       inp.value = "";
       addMsg(text, "user");
 
-      if (BAD.some(p => text.toLowerCase().includes(p))) {
+      const low = text.toLowerCase();
+      if (BAD.some(p => low.includes(p))) {
         setTimeout(() => addMsg("🛡 Security Guard: I operate strictly according to our official price list and company policy.", "bot"), 300);
         return;
       }
 
-      let count = Number(localStorage.getItem("demo_cnt") || 0);
-      if (count >= CONFIG.MAX_MSG) {
-        addMsg("Demo message limit reached. Please leave your phone number and our team will reach out shortly!", "bot");
-        return;
-      }
-      localStorage.setItem("demo_cnt", count + 1);
+      const rules = SMART_REPLIES[cur] || [];
+      const hit = rules.find(item => item.k.some(word => low.includes(word)));
+      const reply = hit ? hit.r : "Got it! Please leave your phone number and a few details about your request — our specialist will follow up within 3 minutes with an exact quote.";
 
-      hist.push({ role: "user", content: text });
-      if (hist.length > 6) hist = hist.slice(-6);
-
-      if (!CONFIG.API_KEY || CONFIG.API_KEY.includes("СЮДА_")) {
-        setTimeout(() => addMsg(NICHES[cur].fallback, "bot"), 350);
-        return;
-      }
-
-      try {
-        const res = await fetch(CONFIG.API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "Authorization": "Bearer " + CONFIG.API_KEY },
-          body: JSON.stringify({
-            model: CONFIG.MODEL,
-            messages: [{ role: "system", content: NICHES[cur].prompt }, ...hist],
-            max_tokens: 300,
-            temperature: 0.4
-          })
-        });
-        const data = await res.json();
-        const reply = data.choices?.[0]?.message?.content || NICHES[cur].fallback;
-        hist.push({ role: "assistant", content: reply });
-        addMsg(reply, "bot");
-      } catch (e) {
-        addMsg(NICHES[cur].fallback, "bot");
-      }
+      setTimeout(() => addMsg(reply, "bot"), 350);
+    }
+      
     }
 
     resetChat();
