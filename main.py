@@ -93,13 +93,30 @@ async def notify_admin(bot: Bot, msg: types.Message, phone: str, niche_name: str
     except Exception:
         pass
 
+async def handle_web_chat(request):
+    headers = {
+        "Access-Control-Allow-Origin": "*",
+        "Access-Control-Allow-Methods": "POST, OPTIONS",
+        "Access-Control-Allow-Headers": "Content-Type"
+    }
+    if request.method == "OPTIONS":
+        return web.Response(headers=headers)
+    data = await request.json()
+    niche = data.get("niche", "auto")
+    text = str(data.get("text", "")).strip()
+    user_niches[999999] = niche
+    reply = await ask_llm(999999, text)
+    return web.json_response({"reply": reply}, headers=headers)
+
 async def start_dummy_server():
     app = web.Application()
     app.router.add_get("/", lambda r: web.Response(text="Bot is running!"))
+    app.router.add_route("*", "/chat", handle_web_chat)
     runner = web.AppRunner(app)
     await runner.setup()
     port = int(os.getenv("PORT", 10000))
     await web.TCPSite(runner, "0.0.0.0", port).start()
+    
 
 async def main():
     await start_dummy_server()
