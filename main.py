@@ -2,7 +2,7 @@ import os
 import json
 import time
 from collections import defaultdict
-from typing import List, Dict, Optional
+from typing import List, Dict
 import httpx
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -10,7 +10,6 @@ from pydantic import BaseModel
 
 app = FastAPI(title="AI Receptionist 24/7 API")
 
-# Разрешаем запросы с твоего сайта на GitHub Pages
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -19,17 +18,14 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Настройки API (ключ берется из переменных окружения Render)
 API_KEY = os.getenv("API_KEY")
 API_URL = "https://" + "gptunnel.ru/v1/chat/completions"
-MODEL_NAME = "gpt-4o-mini"  # Быстрая и дешевая модель для мгновенных ответов
+MODEL_NAME = "gpt-4o-mini"
 
-# Защита баланса: максимум 25 сообщений с одного IP в час
 RATE_LIMIT = 25
 RATE_WINDOW = 3600
 ip_requests: Dict[str, List[float]] = defaultdict(list)
 
-# Системные промпты под 3 американские ниши
 NICHE_PROMPTS = {
     "detailing": """
 You are Sarah, a friendly, sharp AI Receptionist at 'Apex Auto Detailing' (Austin, TX).
@@ -81,18 +77,14 @@ Rules:
 [CRM_DATA]{"service": "Dental Visit", "price": "$129 / Insurance", "time": "Day & Time", "client": "Patient Name"}[/CRM_DATA]
 """
 }
-
-
 class MessageItem(BaseModel):
     role: str
     content: str
-
 
 class ChatRequest(BaseModel):
     message: str
     niche: str = "detailing"
     history: List[MessageItem] = []
-
 
 def check_rate_limit(ip: str):
     now = time.time()
@@ -100,15 +92,13 @@ def check_rate_limit(ip: str):
     if len(ip_requests[ip]) >= RATE_LIMIT:
         raise HTTPException(
             status_code=429,
-            detail="Demo limit reached (25 messages/hour). Click 'Get Setup' to deploy your own unlimited bot!"
+            detail="Demo limit reached (25 messages/hour). Click 'Get Custom Setup' to deploy your own unlimited bot!"
         )
     ip_requests[ip].append(now)
-
 
 @app.get("/")
 def health_check():
     return {"status": "online", "service": "AI Receptionist 24/7"}
-
 
 @app.post("/chat")
 async def chat_endpoint(req: ChatRequest, request: Request):
@@ -120,7 +110,6 @@ async def chat_endpoint(req: ChatRequest, request: Request):
 
     system_prompt = NICHE_PROMPTS.get(req.niche, NICHE_PROMPTS["detailing"])
 
-    # Собираем историю диалога (последние 8 сообщений, чтобы не тратить лишние токены)
     messages = [{"role": "system", "content": system_prompt}]
     for msg in req.history[-8:]:
         if msg.role in ("user", "assistant"):
@@ -147,7 +136,6 @@ async def chat_endpoint(req: ChatRequest, request: Request):
         except Exception as e:
             raise HTTPException(status_code=502, detail=f"AI provider error: {str(e)}")
 
-    # Вытаскиваем скрытый CRM-триггер, если клиент записался на услугу
     crm_booking = None
     clean_reply = raw_reply
     if "[CRM_DATA]" in raw_reply and "[/CRM_DATA]" in raw_reply:
@@ -164,12 +152,9 @@ async def chat_endpoint(req: ChatRequest, request: Request):
         "reply": clean_reply,
         "crm_booking": crm_booking
     }
-    if __name__ == "__main__":
+
+if __name__ == "__main__":
     import uvicorn
     port = int(os.getenv("PORT", 10000))
     uvicorn.run("main:app", host="0.0.0.0", port=port)
     
-    
-                
-        
-
