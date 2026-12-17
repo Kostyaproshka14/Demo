@@ -21,7 +21,7 @@ app.add_middleware(
 
 # Настройки API (ключ берется из переменных окружения Render)
 API_KEY = os.getenv("API_KEY")
-API_URL = "https://gptunnel.ru"/v1/chat/completions
+API_URL = "https://" + "gptunnel.ru/v1/chat/completions"
 MODEL_NAME = "gpt-4o-mini"  # Быстрая и дешевая модель для мгновенных ответов
 
 # Защита баланса: максимум 25 сообщений с одного IP в час
