@@ -164,6 +164,10 @@ async def chat_endpoint(req: ChatRequest, request: Request):
         "reply": clean_reply,
         "crm_booking": crm_booking
     }
+    if __name__ == "__main__":
+    import uvicorn
+    port = int(os.getenv("PORT", 10000))
+    uvicorn.run("main:app", host="0.0.0.0", port=port)
     
                 
         
